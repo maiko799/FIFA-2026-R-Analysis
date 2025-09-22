@@ -1,0 +1,100 @@
+---
+title: "coolproj"
+author: "Sristi Srinivasan"
+date: "2025-05-01"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(dplyr)
+library(lubridate)
+library(ggplot2)
+fifa_data <-read.csv("C:/Users/SRIST/Downloads/archive (3)/fifa_ranking.csv")
+
+# Ensure 'rank_date' is in date format
+fifa_data$rank_date <- as.Date(fifa_data$rank_date)
+
+# 1. Rankings of the top 5 countries (current year)
+# Get the most recent ranking date
+recent_date <- max(fifa_data$rank_date, na.rm = TRUE)
+
+# Filter the data for the most recent date and get the top 5 countries based on rank
+top_5_current_year <- fifa_data %>%
+  filter(rank_date == recent_date) %>%
+  arrange(rank) %>%
+  head(5)
+
+# Print table with a title
+cat("Top 5 Countries in the Current Year (Ranked 1 to 5):\n")
+print(top_5_current_year)
+
+# Plot the top 5 countries for the current year
+ggplot(top_5_current_year, aes(x = reorder(country_full, rank), y = rank)) +
+  geom_bar(stat = "identity", fill = "salmon") +
+  coord_flip() +
+  labs(title = "Top 5 Countries in the Current Year", x = "Country", y = "Rank") +
+  theme_minimal()
+
+# 2. Forecasting the winner of the 2026 World Cup
+# Consider countries with the lowest average rank over the years (e.g., from 2015 to 2025)
+forecasted_teams <- fifa_data %>%
+  filter(rank_date >= "2015-01-01" & rank_date <= "2025-12-31") %>%
+  group_by(country_full) %>%
+  summarise(average_rank = mean(rank, na.rm = TRUE)) %>%
+  arrange(average_rank) %>%
+  head(5)
+
+# Print table with a title
+cat("\nForecasted Teams for 2026 World Cup (Based on Consistent Ranking):\n")
+print(forecasted_teams)
+
+# Plot the forecasted teams for the 2026 World Cup
+ggplot(forecasted_teams, aes(x = reorder(country_full, average_rank), y = average_rank)) +
+  geom_bar(stat = "identity", fill = "turquoise") +
+  coord_flip() +
+  labs(title = "Forecasted Teams for 2026 World Cup (Based on Average Rank)", x = "Country", y = "Average Rank") +
+  theme_minimal()
+
+
+
+# 3. How have the positions of the top 5 countries changed in the last 10 years?
+# First, get the top 5 countries based on the most recent ranking
+top_5_countries <- top_5_current_year$country_full
+
+# Filter data from the last 10 years (2015-2025) for these countries
+rank_changes <- fifa_data %>%
+  filter(country_full %in% top_5_countries & rank_date >= "2015-01-01" & rank_date <= "2025-12-31") %>%
+  arrange(country_full, rank_date) %>%
+  group_by(country_full) %>%
+  summarise(
+    first_rank = first(rank),
+    last_rank = last(rank),
+    rank_change = first(rank) - last(rank)
+  )
+
+# Print table with a title
+cat("\nPosition Changes for Top 5 Countries in the Last 10 Years:\n")
+print(rank_changes)
+
+# Plot the rank changes of the top 5 countries over the last 10 years
+ggplot(rank_changes, aes(x = country_full, y = rank_change, fill = country_full)) +
+  geom_bar(stat = "identity") +
+  labs(title = "Position Changes of Top 5 Countries in the Last 10 Years", x = "Country", y = "Rank Change") +
+  theme_minimal()
+
+# Extra: Plot the rank changes over time for each of the top 5 countries
+rank_over_time <- fifa_data %>%
+  filter(country_full %in% top_5_countries & rank_date >= "2015-01-01" & rank_date <= "2025-12-31") %>%
+  arrange(country_full, rank_date)
+
+ggplot(rank_over_time, aes(x = rank_date, y = rank, color = country_full)) +
+  geom_line() +
+  labs(title = "Rank Changes of Top 5 Countries Over Time (2015-2025)", x = "Date", y = "Rank") +
+  theme_minimal() +
+  scale_y_reverse()  # Reverse the y-axis as a lower rank is better
+
+```

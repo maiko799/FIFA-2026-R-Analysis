@@ -1,6 +1,6 @@
 # FIFA 2026 Predictions (R)
 
-R project analyzing FIFA data from Kaggle to explore player performance trends and generate predictions for the 2026 season.
+R project analyzing FIFA data from Kaggle to explore team performance trends and generate predictions for the 2026 season.
 
 ## Data
 
